@@ -1,66 +1,72 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Order Management API (Laravel 11)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A RESTful Order Management API built with Laravel 11, PHP 8.2+, MySQL, and Laravel Sanctum.
 
-## About Laravel
+## Setup Instructions
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. **Clone & Install Dependencies:**
+   ```bash
+   git clone <your-repo-url>
+   cd order-management-api
+   composer install
+   ```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+2. **Environment Configuration:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Update database credentials and `PAYMENT_WEBHOOK_SECRET` in `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_DATABASE=order_management
+   DB_USERNAME=root
+   DB_PASSWORD=
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+   QUEUE_CONNECTION=database
+   MAIL_MAILER=log
+   PAYMENT_WEBHOOK_SECRET=your_super_secret_key
+   ```
 
-## Learning Laravel
+3. **Run Migrations & Seeders:**
+   ```bash
+   php artisan migrate --seed
+   ```
+   *Seeded Accounts:*
+   - **Admin:** `admin@example.com` / `password`
+   - **Customer:** `customer@example.com` / `password`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+4. **Start Server, Queue Worker & Scheduler:**
+   ```bash
+   php artisan serve
+   php artisan queue:work --tries=3
+   php artisan schedule:work
+   ```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+5. **Run Automated Tests:**
+   ```bash
+   php artisan test
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+6. **Postman Collection:**
+   Import `postman_collection.json` from the root directory into Postman.
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Design Note (Architecture, Trade-offs & AI Usage)
 
-### Premium Partners
+### 1. Design Choices
+- **Service Layer & Thin Controllers:** Controllers handle HTTP requests/responses only, delegating core business logic (`OrderService`, `ProductService`, `PaymentWebhookService`, `ReportService`) to dedicated classes for maintainability and testability.
+- **Concurrency & Data Integrity:** `OrderService::placeOrder()` wraps stock checks and decrements inside `DB::transaction()` using pessimistic row locking (`lockForUpdate()`) sorted by `product_id`. This prevents race conditions on the last stock unit and avoids deadlocks. Historical prices are snapshotted in `order_items.unit_price`.
+- **Idempotent & Secure Webhooks:** The payment webhook verifies raw payload integrity using `hash_hmac('sha256', ...)` and constant-time `hash_equals()`. Idempotency is enforced at both the application level and database level via a unique `transaction_id` column.
+- **Query Optimization:** The top-products report uses a single grouped SQL join query (`SUM` + `GROUP BY`) with composite indexes on `(status, created_at)` to eliminate N+1 queries.
+- **Consistent Error Format:** Global exception rendering in `bootstrap/app.php` standardizes all API errors (`401`, `403`, `404`, `422`) into a predictable JSON schema.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### 2. What I Would Improve With More Time
+- **Webhook Replay Protection:** Add a `timestamp` header check (e.g., rejecting payloads older than 5 minutes) alongside HMAC verification to prevent replay attacks.
+- **Dedicated `webhook_events` Audit Table:** Log every incoming webhook payload, headers, and processing status for easier debugging and reconciliation.
+- **API Rate Limiting & Caching:** Apply stricter rate limits on auth/order endpoints and cache the top-products report using tagged Redis cache invalidated on order payment.
+- **Order Cancellation & Refund Flow:** Support customer-initiated cancellations before shipment and partial/full refunds.
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 3. AI Tools Used
+- Used AI assistance as a productivity pair-programmer for boilerplate scaffolding (Form Requests, API Resources, Postman collection structure) and reviewing edge cases around pessimistic locking and PHPUnit test setup. All architecture decisions, service logic, migrations, and tests were reviewed, verified, and tested locally.
