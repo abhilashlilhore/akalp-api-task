@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentWebhookController;
+use App\Http\Controllers\Api\ReportController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -24,3 +26,9 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/orders', [OrderController::class, 'index']);
 Route::post('/orders', [OrderController::class, 'store']);
 Route::get('/orders/{order}', [OrderController::class, 'show']);
+
+// Public Webhook route (no auth:sanctum, secured via X-Signature HMAC)
+Route::post('/webhooks/payment', [PaymentWebhookController::class, 'handle']);
+
+// Admin middleware group ke andar add karein:
+Route::get('/reports/top-products', [ReportController::class, 'topProducts']);
