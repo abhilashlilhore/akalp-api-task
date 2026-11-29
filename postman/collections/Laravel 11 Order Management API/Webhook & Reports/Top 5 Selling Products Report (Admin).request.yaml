@@ -1,0 +1,15 @@
+$kind: http-request
+name: 'Top 5 Selling Products Report (Admin)'
+method: GET
+url: '{{base_url}}/api/reports/top-products?from=2026-01-01&to=2026-12-31'
+order: 2000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{token}}'
+queryParams:
+  - key: from
+    value: '2026-01-01'
+  - key: to
+    value: '2026-12-31'
