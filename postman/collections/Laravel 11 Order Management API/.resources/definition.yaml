@@ -1,0 +1,8 @@
+$kind: collection
+variables:
+  base_url: http://127.0.0.1:8000
+  token: 2|fjPz6RImZ560ZLtivZoxa7MrBg5FeGZQBwWMGxtCeb872c80
+  product_id: ""
+  order_id: ""
+  product_id_1: ""
+  product_id_2: ""

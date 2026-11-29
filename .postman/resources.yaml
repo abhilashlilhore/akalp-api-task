@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 59197d64-effd-46af-b064-a9adda29073a
+
+localResources:
+  collections:
+    - ../postman_collection.json

@@ -19,7 +19,7 @@ A RESTful Order Management API built with Laravel 11, PHP 8.2+, MySQL, and Larav
    Update database credentials and `PAYMENT_WEBHOOK_SECRET` in `.env`:
    ```env
    DB_CONNECTION=mysql
-   DB_DATABASE=order_management
+   DB_DATABASE=akalp_api
    DB_USERNAME=root
    DB_PASSWORD=
 
@@ -49,7 +49,56 @@ A RESTful Order Management API built with Laravel 11, PHP 8.2+, MySQL, and Larav
    ```
 
 6. **Postman Collection:**
-   Import `postman_collection.json` from the root directory into Postman.
+
+   Import `postman_collection.json` from the root directory into Postman and run the full collection automatically.
+
+   ### How to Import & Run in Postman
+
+   **Step 1 — Import the Collection:**
+   - Open Postman → Click **Import** (top left) or press `Ctrl+O`
+   - Select `postman_collection.json` from the project root
+   - Click **Import**
+
+   **Step 2 — Verify Collection Variables:**
+   The collection comes pre-configured with these variables (no manual setup needed):
+   | Variable | Default Value | Description |
+   |---|---|---|
+   | `base_url` | `http://127.0.0.1:8000` | Laravel dev server URL |
+   | `token` | *(auto-filled)* | Auth token — saved automatically after Login |
+   | `product_id` | *(auto-filled)* | Saved automatically after Create Product |
+   | `product_id_1` | *(auto-filled)* | Saved automatically after List Products |
+   | `product_id_2` | *(auto-filled)* | Saved automatically after List Products |
+   | `order_id` | *(auto-filled)* | Saved automatically after Place Order |
+
+   > ⚠️ If your server runs on a different port, update `base_url` in the collection variables.
+
+   **Step 3 — Run the Full Collection:**
+   - Right-click the collection → **Run collection**
+   - Click **Run Laravel 11 Order Management API**
+   - All 11 requests will run in order — tokens and IDs are chained automatically
+
+   ### How Scripts Work (Auto-chaining)
+   | Request | What it saves |
+   |---|---|
+   | Login (Admin / Customer) | `{{token}}` → used in all authenticated requests |
+   | List Products | `{{product_id_1}}`, `{{product_id_2}}` → used in Place Order |
+   | Create Product (Admin) | `{{product_id}}` → used in Update & Soft Delete |
+   | Place Order (Customer) | `{{order_id}}` → used in View Single Order & Payment Webhook |
+
+   ### Expected Results After Full Run
+   | Request | Expected Status |
+   |---|---|
+   | Register Customer | 201 Created |
+   | Login (Admin / Customer) | 200 OK |
+   | List Products | 200 OK |
+   | Create Product | 201 Created |
+   | Update Product | 200 OK |
+   | Soft Delete Product | 200 OK |
+   | Place Order | 201 Created |
+   | List My Orders | 200 OK |
+   | View Single Order | 200 OK |
+   | Payment Webhook | 200 OK |
+   | Top 5 Selling Products Report | 200 OK |
 
 ---
 
