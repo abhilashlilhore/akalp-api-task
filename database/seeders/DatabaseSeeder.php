@@ -15,9 +15,20 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        \App\Models\User::factory()->create([
+            'name' => 'Admin User',
+            'email' => 'admin@example.com',
+            'password' => bcrypt('password'),
+            'role' => \App\Enums\UserRole::Admin,
         ]);
+
+        \App\Models\User::factory()->create([
+            'name' => 'Customer One',
+            'email' => 'customer@example.com',
+            'password' => bcrypt('password'),
+            'role' => \App\Enums\UserRole::Customer,
+        ]);
+
+        \App\Models\Product::factory(20)->create();
     }
 }
