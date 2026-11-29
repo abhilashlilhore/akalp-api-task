@@ -21,7 +21,7 @@ class OrderApiTest extends TestCase
 
         $customer = User::factory()->create(['role' => UserRole::Customer]);
         $product = Product::factory()->create(['stock_quantity' => 5, 'price' => 100.00]);
-
+/** @var User $customer */
         // 1. Valid order (3 items) -> stock 2 bachega
         $response = $this->actingAs($customer, 'sanctum')
             ->postJson('/api/orders', [
@@ -57,7 +57,7 @@ class OrderApiTest extends TestCase
     {
         $customerA = User::factory()->create(['role' => UserRole::Customer]);
         $customerB = User::factory()->create(['role' => UserRole::Customer]);
-
+/** @var User $customerB */
         $orderOfA = Order::create([
             'user_id'      => $customerA->id,
             'total_amount' => 150.00,
