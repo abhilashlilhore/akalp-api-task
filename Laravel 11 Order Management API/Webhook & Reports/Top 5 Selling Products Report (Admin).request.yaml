@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/reports/top-products?from=2026-01-01&to=2026-12-31"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+order: 2000
