@@ -17,9 +17,16 @@ class ProductController extends Controller
 {
     public function __construct(private ProductService $productService) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection|JsonResponse
     {
         $search = $request->query('search');
+
+        if (! $request->user()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
 
         $products = $request->user()->role === UserRole::Admin
             ? $this->productService->listAllForAdmin($search)

@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/products/{{product_id}}"
+method: DELETE
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+order: 4000
