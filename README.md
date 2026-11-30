@@ -118,4 +118,6 @@ A RESTful Order Management API built with Laravel 11, PHP 8.2+, MySQL, and Larav
 - **Order Cancellation & Refund Flow:** Support customer-initiated cancellations before shipment and partial/full refunds.
 
 ### 3. AI Tools Used
-- Used AI assistance as a productivity pair-programmer for boilerplate scaffolding (Form Requests, API Resources, Postman collection structure) and reviewing edge cases around pessimistic locking and PHPUnit test setup. All architecture decisions, service logic, migrations, and tests were reviewed, verified, and tested locally.
+- Google Gemini for coding 
+Postman AI for making and checking collections
+and   Kilo Code for debugging and fixing the issues..
