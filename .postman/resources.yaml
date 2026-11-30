@@ -4,4 +4,4 @@ workspace:
 
 localResources:
   collections:
-    - ../postman_collection.json
+    - ../Laravel 11 Order Management API-1

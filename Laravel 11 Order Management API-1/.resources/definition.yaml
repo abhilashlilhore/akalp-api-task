@@ -1,0 +1,10 @@
+$kind: collection
+name: Laravel 11 Order Management API
+description: ""
+variables:
+  base_url: http://127.0.0.1:8000
+  token: ""
+  product_id: ""
+  product_id_1: ""
+  product_id_2: ""
+  order_id: ""

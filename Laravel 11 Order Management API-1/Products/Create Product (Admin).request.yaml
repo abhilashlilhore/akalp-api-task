@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{base_url}}/api/products"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Wireless Mouse",
+      "sku": "WM-{{$timestamp}}",
+      "price": 29.99,
+      "stock_quantity": 50,
+      "status": "active"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      if (res && res.data && res.data.id) {
+        pm.collectionVariables.set('product_id', res.data.id);
+        console.log('Product ID saved:', res.data.id);
+      }
+    language: text/javascript
+order: 2000
