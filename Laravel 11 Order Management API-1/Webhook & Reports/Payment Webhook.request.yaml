@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/api/webhooks/payment"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  X-Signature: <hmac_sha256_of_raw_body>
+body:
+  type: json
+  content: |-
+    {
+      "order_id": {{order_id}},
+      "transaction_id": "txn_{{$timestamp}}",
+      "status": "paid"
+    }
+order: 1000
