@@ -112,12 +112,16 @@ A RESTful Order Management API built with Laravel 11, PHP 8.2+, MySQL, and Larav
 - **Consistent Error Format:** Global exception rendering in `bootstrap/app.php` standardizes all API errors (`401`, `403`, `404`, `422`) into a predictable JSON schema.
 
 ### 2. What I Would Improve With More Time
-- **Webhook Replay Protection:** Add a `timestamp` header check (e.g., rejecting payloads older than 5 minutes) alongside HMAC verification to prevent replay attacks.
-- **Dedicated `webhook_events` Audit Table:** Log every incoming webhook payload, headers, and processing status for easier debugging and reconciliation.
-- **API Rate Limiting & Caching:** Apply stricter rate limits on auth/order endpoints and cache the top-products report using tagged Redis cache invalidated on order payment.
-- **Order Cancellation & Refund Flow:** Support customer-initiated cancellations before shipment and partial/full refunds.
+
+* **Webhook Replay Protection:** Add a `timestamp` header check (e.g., rejecting payloads older than 5 minutes) alongside HMAC verification to prevent replay attacks.
+* **Dedicated `webhook_events` Audit Table:** Log every incoming webhook payload, header, and processing status for easier debugging and reconciliation.
+* **API Rate Limiting & Caching:** Apply stricter rate limits on auth, order, and webhook endpoints, and cache the top-products report using a tagged Redis cache that invalidates upon order payment.
+* **Automated Testing & Code Quality:** Add PHPUnit feature and unit tests, and run Laravel Pint and PHPStan for consistent code style and static analysis.
+* **API & Reporting Enhancements:** Use API Resources for standardized JSON responses, and add pagination and status filters to the reporting endpoints.
+* **Queue & Mail Scalability:** Set up queue worker monitoring with a failed-job retry UI, and switch to a production mail driver utilizing queue batching for scale.
 
 ### 3. AI Tools Used
-- Google Gemini for coding 
-Postman AI for making and checking collections
-and   Kilo Code for debugging and fixing the issues..
+
+* **Google Gemini:** Used for code generation and implementation.
+* **Postman AI:** Used for generating and validating API collections.
+* **Kilo Code:** Used for debugging and resolving issues.
